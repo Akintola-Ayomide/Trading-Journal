@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id
+  name          String?
+  email         String?   @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // BetterAuth sessions
+  sessions      Session[]
+  accounts      Account[]
+  
+  // App-specific fields
+  trades        Trade[]
+  insights      Insight[]
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+}
+
+model Account {
+  id           String    @id
+  userId       String
+  type         String
+  provider     String
+  providerAccountId String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Trade {
+  id        String     @id @default(cuid())
+  userId    String
+  asset     String
+  entry     Float
+  exit      Float
+  type      String     // "long" or "short"
+  emotion   String?
+  notes     String?
+  profitLoss Float?
+  status    String     @default("closed") // "open" or "closed"
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+}
+
+model Insight {
+  id        String     @id @default(cuid())
+  userId    String
+  type      String     // "pattern", "emotion_analysis", "recommendation"
+  content   String
+  createdAt DateTime   @default(now())
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+}
