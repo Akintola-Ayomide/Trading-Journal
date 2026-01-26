@@ -2,10 +2,7 @@ import express from "express"
 import { generateText } from "ai"
 import { openai } from "@ai-sdk/openai"
 import { authenticateSession } from "../middleware/auth.js"
-import pkg from "@prisma/client";
-const { PrismaClient } = pkg;
-
-const prisma = new PrismaClient();
+import prisma from "../lib/prisma.js"
 
 
 const router = express.Router()
