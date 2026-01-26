@@ -3,9 +3,22 @@
 import { Navigation } from "@/components/navigation"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { LinkIcon } from "lucide-react"
+import { LinkIcon, Loader2 } from "lucide-react"
+import { authClient } from "@/lib/auth-client"
 
 export default function ProfilePage() {
+  const { data: session } = authClient.useSession()
+
+  if (!session) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    )
+  }
+
+  const user = session.user
+
   return (
     <>
       <Navigation />
@@ -20,11 +33,11 @@ export default function ProfilePage() {
             {/* Profile Info */}
             <Card className="lg:col-span-1 bg-card border border-border p-6">
               <div className="flex flex-col items-center text-center">
-                <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center text-foreground text-2xl font-bold mb-4">
-                  TE
+                <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center text-foreground text-2xl font-bold mb-4 uppercase">
+                  {user.name ? user.name.charAt(0) : "U"}
                 </div>
-                <h3 className="text-lg font-semibold text-foreground">John Trader</h3>
-                <p className="text-sm text-muted-foreground mt-1">john@example.com</p>
+                <h3 className="text-lg font-semibold text-foreground">{user.name || "User"}</h3>
+                <p className="text-sm text-muted-foreground mt-1">{user.email}</p>
                 <Button className="mt-4 w-full">Edit Profile</Button>
               </div>
             </Card>
@@ -36,15 +49,15 @@ export default function ProfilePage() {
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                   <div>
                     <p className="text-muted-foreground text-sm">Total Trades</p>
-                    <p className="text-2xl font-bold text-foreground">47</p>
+                    <p className="text-2xl font-bold text-foreground">--</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground text-sm">Win Rate</p>
-                    <p className="text-2xl font-bold text-[#00FF94]">62%</p>
+                    <p className="text-2xl font-bold text-[#00FF94]">--%</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground text-sm">Total P/L</p>
-                    <p className="text-2xl font-bold text-[#00FF94]">+$4,250</p>
+                    <p className="text-2xl font-bold text-[#00FF94]">$0.00</p>
                   </div>
                 </div>
               </Card>
@@ -52,10 +65,9 @@ export default function ProfilePage() {
               <Card className="bg-card border border-border p-6">
                 <h3 className="text-lg font-semibold text-foreground mb-4">AI-Generated Summary</h3>
                 <p className="text-foreground mb-3">
-                  You are a disciplined trader with strong emotional awareness. Your best edge is in BTC/USD trades
-                  during US market open. Continue avoiding EUR/USD when anxious to improve your win rate.
+                  Log more trades to generate personalized AI insights.
                 </p>
-                <p className="text-sm text-muted-foreground">Updated 2 hours ago</p>
+                <p className="text-sm text-muted-foreground">No data available yet</p>
               </Card>
             </div>
           </div>
@@ -76,16 +88,6 @@ export default function ProfilePage() {
                   Manage
                 </Button>
               </div>
-              <div className="flex items-center justify-between p-4 border border-border rounded bg-background/50">
-                <div className="flex items-center gap-3">
-                  <LinkIcon className="w-5 h-5 text-muted-foreground" />
-                  <div>
-                    <p className="font-medium text-foreground">FTX</p>
-                    <p className="text-xs text-muted-foreground">Not connected</p>
-                  </div>
-                </div>
-                <Button size="sm">Connect</Button>
-              </div>
             </div>
           </Card>
 
@@ -97,12 +99,6 @@ export default function ProfilePage() {
                 <span className="text-foreground">Email Notifications</span>
                 <Button variant="outline" size="sm">
                   Off
-                </Button>
-              </div>
-              <div className="flex items-center justify-between p-3 border-b border-border">
-                <span className="text-foreground">Two-Factor Authentication</span>
-                <Button variant="outline" size="sm">
-                  Enable
                 </Button>
               </div>
               <div className="flex items-center justify-between p-3">

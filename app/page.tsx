@@ -18,13 +18,15 @@ export default function LandingPage() {
             <a href="#benefits" className="text-foreground hover:text-primary transition-colors">
               Benefits
             </a>
-            <a href="#" className="text-foreground hover:text-primary transition-colors">
-              Pricing
-            </a>
           </div>
-          <Link href="/dashboard">
-            <Button>Get Started</Button>
-          </Link>
+          <div className="flex gap-4">
+            <Link href="/login">
+              <Button variant="ghost">Sign In</Button>
+            </Link>
+            <Link href="/signup">
+              <Button>Get Started</Button>
+            </Link>
+          </div>
         </div>
       </nav>
 
@@ -39,7 +41,7 @@ export default function LandingPage() {
             forex, crypto, and synthetic traders.
           </p>
           <div className="flex gap-4 justify-center">
-            <Link href="/dashboard">
+            <Link href="/signup">
               <Button size="lg" className="gap-2">
                 Sign Up Free <ArrowRight className="w-4 h-4" />
               </Button>
