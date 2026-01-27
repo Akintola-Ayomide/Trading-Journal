@@ -144,6 +144,30 @@ export const getTradeStats = async (req, res, next) => {
                 ).toFixed(2)
                 : 0
 
+        // Charts Data
+        const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        const winLossByDay = days.map(day => ({ day, wins: 0, losses: 0 }))
+
+        trades.forEach(trade => {
+            const dayName = days[new Date(trade.createdAt).getDay()]
+            const dayData = winLossByDay.find(d => d.day === dayName)
+            if (trade.profitLoss > 0) dayData.wins++
+            else if (trade.profitLoss < 0) dayData.losses++
+        })
+
+        const assetMap = {}
+        trades.forEach(trade => {
+            const asset = trade.asset.toUpperCase()
+            assetMap[asset] = (assetMap[asset] || 0) + 1
+        })
+
+        const COLORS = ["#00FF94", "#6B5BFF", "#FF4C4C", "#00D9FF", "#FFA500", "#FF00FF"]
+        const assetDistribution = Object.keys(assetMap).map((name, index) => ({
+            name,
+            value: Number(((assetMap[name] / totalTrades) * 100).toFixed(0)),
+            fill: COLORS[index % COLORS.length]
+        }))
+
         res.json({
             totalTrades,
             winningTrades,
@@ -152,6 +176,8 @@ export const getTradeStats = async (req, res, next) => {
             totalProfitLoss: totalProfitLoss.toFixed(2),
             avgWin,
             avgLoss,
+            winLossByDay: winLossByDay.filter(d => ["Mon", "Tue", "Wed", "Thu", "Fri"].includes(d.day)), // Only show weekdays usually
+            assetDistribution
         })
     } catch (error) {
         next(error)

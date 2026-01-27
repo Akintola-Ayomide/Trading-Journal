@@ -34,30 +34,12 @@ function StatCard({ label, value, subtext, highlight, loading }: StatProps) {
 }
 
 interface PerformanceStatsProps {
-  refreshTrigger?: number
+  stats: any
+  loading: boolean
 }
 
-export function PerformanceStats({ refreshTrigger }: PerformanceStatsProps) {
-  const [stats, setStats] = useState<any>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        setLoading(true)
-        const data = await api.trades.getStats()
-        setStats(data)
-      } catch (error) {
-        console.error("Failed to fetch stats:", error)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    fetchStats()
-  }, [refreshTrigger])
-
-  if (!stats)
+export function PerformanceStats({ stats, loading }: PerformanceStatsProps) {
+  if (loading || !stats)
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label="Total Trades" value="..." loading={true} highlight="neutral" />
@@ -77,12 +59,12 @@ export function PerformanceStats({ refreshTrigger }: PerformanceStatsProps) {
       />
       <StatCard
         label="Total P/L"
-        value={`$${stats.totalProfitLoss}`}
+        value={`$${Number.parseFloat(stats.totalProfitLoss).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
         highlight={Number.parseFloat(stats.totalProfitLoss) >= 0 ? "positive" : "negative"}
       />
       <StatCard
         label="Avg Win"
-        value={`$${stats.avgWin}`}
+        value={`$${Number.parseFloat(stats.avgWin).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
         highlight={Number.parseFloat(stats.avgWin) >= 0 ? "positive" : "negative"}
       />
     </div>
