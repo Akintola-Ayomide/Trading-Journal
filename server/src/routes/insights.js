@@ -97,6 +97,14 @@ router.post("/generate", authenticateSession, async (req, res) => {
     })
   } catch (error) {
     console.error("Generate insights error:", error)
+
+    // Handle OpenAI specific Quota/Billing errors
+    if (error.responseBody?.includes("insufficient_quota") || error.message?.includes("quota")) {
+      return res.status(402).json({
+        error: "AI service quota exceeded. Please check your OpenAI billing plan."
+      })
+    }
+
     res.status(500).json({ error: "Failed to generate insights" })
   }
 })

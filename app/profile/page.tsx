@@ -14,6 +14,56 @@ export default function ProfilePage() {
   const [stats, setStats] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
+  const [isExporting, setIsExporting] = useState(false)
+
+  const handleExport = async () => {
+    try {
+      setIsExporting(true)
+      const trades = await api.trades.getAll()
+
+      if (!trades || trades.length === 0) {
+        alert("No trades found to export.")
+        return
+      }
+
+      // Define CSV headers
+      const headers = ["Date", "Asset", "Type", "Entry", "Exit", "P/L", "Emotion", "Notes"]
+
+      // Map trades to CSV rows
+      const rows = trades.map((trade: any) => [
+        new Date(trade.createdAt).toLocaleDateString(),
+        `"${trade.asset}"`,
+        trade.type,
+        trade.entry,
+        trade.exit,
+        trade.profitLoss,
+        `"${trade.emotion || "N/A"}"`,
+        `"${(trade.notes || "").replace(/"/g, '""')}"` // Escape quotes for CSV
+      ])
+
+      // Combine headers and rows
+      const csvContent = [
+        headers.join(","),
+        ...rows.map(row => row.join(","))
+      ].join("\n")
+
+      // Create blob and download
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement("a")
+      link.setAttribute("href", url)
+      link.setAttribute("download", `traderedge_export_${new Date().toISOString().split('T')[0]}.csv`)
+      link.style.visibility = "hidden"
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+    } catch (error) {
+      console.error("Export error:", error)
+      alert("Failed to export trades. Please try again.")
+    } finally {
+      setIsExporting(false)
+    }
+  }
 
   useEffect(() => {
     async function fetchProfileData() {
@@ -148,7 +198,17 @@ export default function ProfilePage() {
                       <p className="text-foreground font-medium">Export Trading Data</p>
                       <p className="text-xs text-muted-foreground">Download your entire trade history as JSON/CSV</p>
                     </div>
-                    <Button variant="outline" size="sm">Export</Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleExport}
+                      disabled={isExporting}
+                    >
+                      {isExporting ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      ) : null}
+                      {isExporting ? "Exporting..." : "Export"}
+                    </Button>
                   </div>
                 </div>
               </Card>
