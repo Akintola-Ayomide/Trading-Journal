@@ -26,6 +26,7 @@ export default function LoginPage() {
             await authClient.signIn.email({
                 email,
                 password,
+                redirect: false,
                 fetchOptions: {
                     onSuccess: () => {
                         router.push("/dashboard")

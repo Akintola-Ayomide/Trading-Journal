@@ -28,6 +28,7 @@ export default function SignupPage() {
                 email,
                 password,
                 name,
+                redirect: false,
                 fetchOptions: {
                     onSuccess: () => {
                         router.push("/dashboard")

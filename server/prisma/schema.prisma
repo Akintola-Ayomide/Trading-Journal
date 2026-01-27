@@ -9,73 +9,90 @@ datasource db {
 
 model User {
   id            String    @id
-  name          String?
-  email         String?   @unique
-  emailVerified Boolean   @default(false)
+  name          String
+  email         String    @unique
+  emailVerified Boolean
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  
-  // BetterAuth sessions
+  createdAt     DateTime
+  updatedAt     DateTime
   sessions      Session[]
   accounts      Account[]
-  
-  // App-specific fields
-  trades        Trade[]
   insights      Insight[]
+  trades        Trade[]
+
+  @@map("user")
 }
 
 model Session {
   id        String   @id
-  userId    String
   expiresAt DateTime
   token     String   @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime
+  updatedAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  @@index([userId])
+
+  @@map("session")
 }
 
 model Account {
-  id           String    @id
-  userId       String
-  type         String
-  provider     String
-  providerAccountId String
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  @@unique([provider, providerAccountId])
-  @@index([userId])
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+
+  @@map("account")
 }
 
+model Verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+
+  @@map("verification")
+}
+
+
 model Trade {
-  id        String     @id @default(cuid())
-  userId    String
-  asset     String
-  entry     Float
-  exit      Float
-  type      String     // "long" or "short"
-  emotion   String?
-  notes     String?
+  id         String   @id @default(cuid())
+  userId     String
+  asset      String
+  entry      Float
+  exit       Float
+  type       String
+  emotion    String?
+  notes      String?
   profitLoss Float?
-  status    String     @default("closed") // "open" or "closed"
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+  status     String   @default("closed")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
 }
 
 model Insight {
-  id        String     @id @default(cuid())
+  id        String   @id @default(cuid())
   userId    String
-  type      String     // "pattern", "emotion_analysis", "recommendation"
+  type      String
   content   String
-  createdAt DateTime   @default(now())
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
 }
