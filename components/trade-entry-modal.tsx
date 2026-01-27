@@ -88,7 +88,7 @@ export function TradeEntryModal({ onTradeAdded }: { onTradeAdded?: () => void })
               <label className="block text-sm font-medium text-foreground mb-2">Entry Price</label>
               <input
                 type="number"
-                step="0.01"
+                step="0.000001"
                 placeholder="0.00"
                 value={formData.entry}
                 onChange={(e) => setFormData({ ...formData, entry: e.target.value })}
@@ -100,7 +100,7 @@ export function TradeEntryModal({ onTradeAdded }: { onTradeAdded?: () => void })
               <label className="block text-sm font-medium text-foreground mb-2">Exit Price</label>
               <input
                 type="number"
-                step="0.01"
+                step="0.000001"
                 placeholder="0.00"
                 value={formData.exit}
                 onChange={(e) => setFormData({ ...formData, exit: e.target.value })}

@@ -19,8 +19,8 @@ export const createTrade = async (req, res, next) => {
 
         const profitLoss =
             validatedData.type === "long"
-                ? (validatedData.exit - validatedData.entry) * 100
-                : (validatedData.entry - validatedData.exit) * 100
+                ? validatedData.exit - validatedData.entry
+                : validatedData.entry - validatedData.exit
 
         const trade = await prisma.trade.create({
             data: {
@@ -78,7 +78,7 @@ export const updateTrade = async (req, res, next) => {
             const exit = validatedData.exit || existingTrade.exit
             const type = validatedData.type || existingTrade.type
 
-            profitLoss = type === "long" ? (exit - entry) * 100 : (entry - exit) * 100
+            profitLoss = type === "long" ? exit - entry : entry - exit
         }
 
         const trade = await prisma.trade.update({

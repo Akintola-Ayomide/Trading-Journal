@@ -121,7 +121,11 @@ export default function DashboardPage() {
           {/* Trade Log */}
           <div className="space-y-4">
             <h2 className="text-2xl font-bold text-foreground">Recent Trades</h2>
-            <TradeLogTable refreshTrigger={refreshTrigger} />
+            <TradeLogTable
+              refreshTrigger={refreshTrigger}
+              onTradeDeleted={handleTradeAdded}
+              onTradeUpdated={handleTradeAdded}
+            />
           </div>
         </div>
       </main>
