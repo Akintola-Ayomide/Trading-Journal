@@ -59,9 +59,6 @@ export function Navigation() {
           <div className="flex items-center gap-2">
             {session ? (
               <>
-                <Button variant="ghost" size="icon" className="text-foreground">
-                  <Bell className="w-5 h-5" />
-                </Button>
                 <div className="hidden md:flex items-center gap-2">
                   <span className="text-sm text-muted-foreground mr-2">{session.user.name}</span>
                   <Button variant="ghost" size="icon" className="text-foreground" onClick={() => router.push('/profile')}>
