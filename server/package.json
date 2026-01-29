@@ -17,7 +17,7 @@
   "dependencies": {
     "@ai-sdk/openai": "^3.0.18",
     "@prisma/client": "^5.8.0",
-    "ai": "^3.3.0",
+    "ai": "^6.0.62",
     "better-auth": "latest",
     "cookie": "^0.6.0",
     "cors": "^2.8.5",
