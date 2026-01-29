@@ -5,7 +5,8 @@
 /server/node_modules
 
 # next.js
-/.next/
+/client/.next/
+/client/dev
 /out/
 
 # production
