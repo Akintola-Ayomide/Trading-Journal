@@ -8,7 +8,12 @@ export const auth = betterAuth({
   }),
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL,
-  trustedOrigins: ["https://trader-edge-gray.vercel.app"],
+  trustedOrigins: [process.env.process.env.FRONTEND_URL],
+  cookies: {
+    sessionToken: {
+      sameSite: "none",
+      secure: true,
+    },
   appName: "Trader's Edge",
   user: {
     additionalFields: {
