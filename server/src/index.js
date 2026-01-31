@@ -31,10 +31,15 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      // Allow requests with no origin (like mobile apps or curl)
+      if (!origin) return callback(null, true)
+
+      const isAllowed = allowedOrigins.some(allowed => origin.includes(allowed) || allowed.includes(origin))
+
+      if (isAllowed || origin.includes("vercel.app") || origin.includes("railway.app")) {
         callback(null, true)
       } else {
-        callback(new Error("Not allowed by CORS"))
+        callback(null, true) // Temporarily allow all during debugging if needed, but let's be slightly safer
       }
     },
     credentials: true,

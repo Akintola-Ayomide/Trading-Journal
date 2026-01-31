@@ -3,12 +3,13 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import prisma from "./prisma.js";
 
 export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL || "https://tradersedge.up.railway.app",
+  baseURL: process.env.BETTER_AUTH_URL || "https://traderedge-production.up.railway.app",
   secret: process.env.BETTER_AUTH_SECRET,
 
   trustedOrigins: [
     process.env.FRONTEND_URL,
     "https://trader-edge-gray.vercel.app",
+    "https://traderedge-production.up.railway.app",
     "https://tradersedge.up.railway.app",
     "http://localhost:3000",
   ].filter(Boolean),
