@@ -14,6 +14,21 @@ export const auth = betterAuth({
 
   advanced: {
     crossSite: true,
+    useCookieCache: false,
+  },
+  cookies: {
+    sessionToken: {
+      options: {
+        sameSite: "none",
+        secure: true,
+      },
+    },
+    csrfToken: {
+      options: {
+        sameSite: "none",
+        secure: true,
+      },
+    },
   },
   database: prismaAdapter(prisma, {
     provider: "postgresql",
