@@ -17,6 +17,12 @@ export const auth = betterAuth({
     useCookieCache: false,
   },
   cookies: {
+    session: {
+      options: {
+        sameSite: "none",
+        secure: true,
+      },
+    },
     sessionToken: {
       options: {
         sameSite: "none",

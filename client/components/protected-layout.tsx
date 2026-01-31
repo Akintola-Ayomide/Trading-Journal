@@ -15,11 +15,13 @@ export function ProtectedLayout({
     const [isRedirecting, setIsRedirecting] = useState(false)
 
     useEffect(() => {
+        console.log("Session Status:", { session, isPending, error });
         if (!isPending && !session && !isRedirecting) {
+            console.log("No session found, redirecting to login...");
             setIsRedirecting(true)
             router.push("/login")
         }
-    }, [session, isPending, router, isRedirecting])
+    }, [session, isPending, router, isRedirecting, error])
 
     if (isPending || !session) {
         return (
