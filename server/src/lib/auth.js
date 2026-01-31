@@ -6,18 +6,15 @@ export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
 
-  trustedOrigins: [process.env.FRONTEND_URL],
+  trustedOrigins: [
+    process.env.FRONTEND_URL,
+    "http://localhost:3000",
+    "https://trader-edge-gray.vercel.app",
+  ].filter(Boolean),
 
-  cookies: {
-    session: {
-      name: "__Secure-better-auth.session_token",
-      options: {
-        sameSite: "none",
-        secure: true,
-      },
-    },
+  advanced: {
+    crossSite: true,
   },
-
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),

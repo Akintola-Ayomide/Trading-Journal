@@ -15,11 +15,28 @@ app.set("trust proxy", 1);
 const PORT = process.env.PORT || 5000
 
 // Middleware
-app.use(helmet())
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  })
+)
 app.use(morgan("dev"))
+
+const allowedOrigins = [
+  process.env.FRONTEND_URL,
+  "http://localhost:3000",
+  "https://trader-edge-gray.vercel.app",
+].filter(Boolean)
+
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || "https://trader-edge-gray.vercel.app",
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true)
+      } else {
+        callback(new Error("Not allowed by CORS"))
+      }
+    },
     credentials: true,
   }),
 )
