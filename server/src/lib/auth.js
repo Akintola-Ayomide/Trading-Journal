@@ -3,13 +3,14 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import prisma from "./prisma.js";
 
 export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL,
+  baseURL: process.env.BETTER_AUTH_URL || "https://tradersedge.up.railway.app",
   secret: process.env.BETTER_AUTH_SECRET,
 
   trustedOrigins: [
     process.env.FRONTEND_URL,
-    "http://localhost:3000",
     "https://trader-edge-gray.vercel.app",
+    "https://tradersedge.up.railway.app",
+    "http://localhost:3000",
   ].filter(Boolean),
 
   advanced: {
@@ -17,22 +18,12 @@ export const auth = betterAuth({
     useCookieCache: false,
   },
   cookies: {
-    session: {
-      options: {
-        sameSite: "none",
-        secure: true,
-      },
-    },
     sessionToken: {
+      name: "__Secure-better-auth.session_token",
       options: {
         sameSite: "none",
         secure: true,
-      },
-    },
-    csrfToken: {
-      options: {
-        sameSite: "none",
-        secure: true,
+        httpOnly: true,
       },
     },
   },
