@@ -1,8 +1,70 @@
-import { createAuthClient } from "better-auth/react"
+// JWT-based authentication client
+// Tokens are stored in HTTP-only cookies by the server
 
-export const authClient = createAuthClient({
-    baseURL: process.env.NEXT_PUBLIC_API_URL?.replace("/api", "") || "http://localhost:5000",
-    fetchOptions: {
-        credentials: "include",
+const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace("/api", "") || "http://localhost:5000";
+
+export const authClient = {
+    signUp: {
+        email: async (data: { email: string; password: string; name?: string }) => {
+            const response = await fetch(`${API_BASE}/api/auth/sign-up/email`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify(data),
+            });
+
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({ error: 'Unknown error' }));
+                throw new Error(error.error || `Signup failed: ${response.status}`);
+            }
+
+            return response.json();
+        },
     },
-})
+    signIn: {
+        email: async (data: { email: string; password: string }) => {
+            const response = await fetch(`${API_BASE}/api/auth/sign-in/email`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify(data),
+            });
+
+            if (!response.ok) {
+                const error = await response.json().catch(() => ({ error: 'Unknown error' }));
+                throw new Error(error.error || `Login failed: ${response.status}`);
+            }
+
+            return response.json();
+        },
+    },
+    signOut: async () => {
+        const response = await fetch(`${API_BASE}/api/auth/sign-out`, {
+            method: 'POST',
+            credentials: 'include',
+        });
+
+        if (!response.ok) {
+            throw new Error('Logout failed');
+        }
+
+        return response.json();
+    },
+    getSession: async () => {
+        const response = await fetch(`${API_BASE}/api/auth/get-session`, {
+            credentials: 'include',
+        });
+
+        if (!response.ok) {
+            return null;
+        }
+
+        const data = await response.json();
+        return data.user ? { session: null, user: data.user } : null;
+    },
+    useSession: () => {
+        // For compatibility with the existing Better Auth pattern
+        // You would need to implement this with React hooks if needed
+        throw new Error('useSession hook not implemented. Use getSession() instead.');
+    },
+};
