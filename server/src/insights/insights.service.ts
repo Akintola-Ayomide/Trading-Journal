@@ -1,7 +1,8 @@
 import {
     Injectable,
     BadRequestException,
-    PaymentRequiredException,
+    HttpException,
+    HttpStatus,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { generateText } from 'ai';
@@ -94,8 +95,9 @@ export class InsightsService {
                 error.responseBody?.includes('insufficient_quota') ||
                 error.message?.includes('quota')
             ) {
-                throw new PaymentRequiredException(
+                throw new HttpException(
                     'AI service quota exceeded. Please check your OpenAI billing plan.',
+                    HttpStatus.PAYMENT_REQUIRED,
                 );
             }
             throw error;
