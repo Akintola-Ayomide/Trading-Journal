@@ -1,3 +1,7 @@
+"use client"
+
+import { useState, useEffect } from "react"
+
 // JWT-based authentication client
 // Tokens are stored in HTTP-only cookies by the server
 
@@ -63,8 +67,31 @@ export const authClient = {
         return data.user ? { session: null, user: data.user } : null;
     },
     useSession: () => {
-        // For compatibility with the existing Better Auth pattern
-        // You would need to implement this with React hooks if needed
-        throw new Error('useSession hook not implemented. Use getSession() instead.');
+        const [data, setData] = useState<{ data: any; isPending: boolean; error: any }>({
+            data: null,
+            isPending: true,
+            error: null,
+        });
+
+        useEffect(() => {
+            let isMounted = true;
+            const fetchSession = async () => {
+                try {
+                    const sessionData = await authClient.getSession();
+                    if (isMounted) {
+                        setData({ data: sessionData, isPending: false, error: null });
+                    }
+                } catch (error) {
+                    if (isMounted) {
+                        setData({ data: null, isPending: false, error: error });
+                    }
+                }
+            };
+
+            fetchSession();
+            return () => { isMounted = false; };
+        }, []);
+
+        return data;
     },
 };
