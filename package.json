@@ -1,0 +1,28 @@
+{
+  "name": "trader-edge",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "clean": "turbo run clean",
+    "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
+    "db:generate": "npm run prisma:generate --workspace=@trader-edge/api",
+    "db:migrate": "npm run prisma:migrate --workspace=@trader-edge/api",
+    "db:deploy": "npm run prisma:deploy --workspace=@trader-edge/api",
+    "db:studio": "npm run prisma:studio --workspace=@trader-edge/api"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0",
+    "prettier": "^3.5.0"
+  },
+  "packageManager": "npm@11.6.2",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
