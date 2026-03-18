@@ -17,8 +17,10 @@ services:
         generateValue: true
       - key: FRONTEND_URL
         fromService:
+          type: web
           name: trader-edge-web
-          property: url
+          property: host
+        prefix: https://
       - key: OPENAI_API_KEY
         sync: false # Set manually in Render dashboard
 
@@ -33,8 +35,10 @@ services:
     envVars:
       - key: NEXT_PUBLIC_API_URL
         fromService:
+          type: web
           name: trader-edge-api
-          property: url
+          property: host
+        prefix: https://
         suffix: /api
 
 # --- Shared Database ---
