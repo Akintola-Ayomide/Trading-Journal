@@ -167,26 +167,40 @@ Trader's Edge uses a curated **Dark Mode Aesthetics** system:
 
 ---
 
-## ☁️ Deployment (Render Blueprint)
+## ☁️ Deployment (Railway)
 
-Trader's Edge is designed to be deployed as a unified "Blueprint" on **Render**. This leverages the monorepo structure to deploy the database, backend, and frontend in one operation.
+Trader's Edge is configured for professional deployment on **Railway**, leveraging its monorepo support for unified management of the database, backend, and frontend.
 
-### 🚆 Automatic Deployment with `render.yaml`
-The project includes a `render.yaml` file at the root. When you connect your repository to Render using a "Blueprint", it will automatically:
-1.  **Provision a PostgreSQL Database**: Set up the persistent storage.
-2.  **Deploy the API (NestJS)**:
-    -   Builds from `apps/api`.
-    -   Automatically runs `npm run prisma:deploy` before starting.
-    -   Sets up CORS using the dynamically generated frontend URL.
-3.  **Deploy the Web App (Next.js)**:
-    -   Builds using the root Turborepo pipeline.
-    -   Links the API URL automatically via environment variables.
+### 1. Database (PostgreSQL)
+1. In the Railway Dashboard, click **New -> Database -> Add PostgreSQL**.
+2. Railway will automatically provision the database and provide a `DATABASE_URL` which can be shared across services.
 
-### 📝 Manual Configuration Steps
-1.  **Create Blueprint**: In the Render Dashboard, select **New -> Blueprint**.
-2.  **Connect Repo**: Connect this repository.
-3.  **Set Secrets**: You only need to manually set the `OPENAI_API_KEY` for the `trader-edge-api` service. All other variables (JWT_SECRET, Database URLs, etc.) are handled automatically by the blueprint.
+### 2. Backend API (@trader-edge/api)
+1. Click **New -> GitHub Repo** and select this repository.
+2. In the service settings, rename it to `trader-edge-api`.
+3. Set the following **Variables**:
+    - `NODE_ENV`: `production`
+    - `DATABASE_URL`: `${{Postgres.DATABASE_URL}}` (Railway handles this reference)
+    - `JWT_SECRET`: (Generate a secure random string)
+    - `FRONTEND_URL`: `${{trader-edge-web.RAILWAY_PUBLIC_DOMAIN}}`
+    - `OPENAI_API_KEY`: (Your OpenAI API Key)
+    - `PORT`: `5000`
+4. Set the **Build & Deploy** settings:
+    - **Root Directory**: Leave as `/`
+    - **Build Command**: `npx turbo run build --filter=@trader-edge/api`
+    - **Start Command**: `npm run db:deploy && npm run start:prod --workspace=@trader-edge/api`
 
+### 3. Frontend Web (@trader-edge/web)
+1. Click **New -> GitHub Repo** and select the same repository again.
+2. In the service settings, rename it to `trader-edge-web`.
+3. Set the following **Variables**:
+    - `NEXT_PUBLIC_API_URL`: `${{trader-edge-api.RAILWAY_PUBLIC_DOMAIN}}/api`
+4. Set the **Build & Deploy** settings:
+    - **Root Directory**: Leave as `/`
+    - **Build Command**: `npx turbo run build --filter=@trader-edge/web`
+    - **Start Command**: `npm run start --workspace=@trader-edge/web`
 
 ---
+
+Developed with ❤️ by Antigravity.
 
