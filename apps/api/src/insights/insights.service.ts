@@ -7,6 +7,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { generateText } from 'ai';
 import { openai } from '@ai-sdk/openai';
+import { Trade } from '@prisma/client';
 
 @Injectable()
 export class InsightsService {
@@ -32,7 +33,7 @@ export class InsightsService {
 
         const tradesSummary = trades
             .map(
-                (t) =>
+                (t: Trade) =>
                     `${t.asset} ${t.type}: Entry ${t.entry}, Exit ${t.exit}, P/L: ${t.profitLoss}, Emotion: ${t.emotion || 'N/A'}`,
             )
             .join('\n');

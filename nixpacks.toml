@@ -8,7 +8,7 @@
   cmds = ["npm ci --no-engine-strict"]
 
 [phases.build]
-  cmds = ["npm run build --workspace=@trader-edge/api"]
+  cmds = ["npm run prisma:generate --workspace=@trader-edge/api", "npm run build --workspace=@trader-edge/api"]
 
 [start]
   cmd = "npm run start:prod --workspace=@trader-edge/api"

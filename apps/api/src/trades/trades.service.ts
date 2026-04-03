@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTradeDto, UpdateTradeDto } from './dto/trade.dto';
+import { Trade } from '@prisma/client';
 
 @Injectable()
 export class TradesService {
@@ -82,10 +83,10 @@ export class TradesService {
         });
 
         const totalTrades = trades.length;
-        const winningTrades = trades.filter((t) => (t.profitLoss ?? 0) > 0).length;
-        const losingTrades = trades.filter((t) => (t.profitLoss ?? 0) < 0).length;
+        const winningTrades = trades.filter((t: Trade) => (t.profitLoss ?? 0) > 0).length;
+        const losingTrades = trades.filter((t: Trade) => (t.profitLoss ?? 0) < 0).length;
         const totalProfitLoss = trades.reduce(
-            (sum, t) => sum + (t.profitLoss || 0),
+            (sum: number, t: Trade) => sum + (t.profitLoss || 0),
             0,
         );
         const winRate =
@@ -96,16 +97,16 @@ export class TradesService {
             winningTrades > 0
                 ? (
                     trades
-                        .filter((t) => (t.profitLoss ?? 0) > 0)
-                        .reduce((sum, t) => sum + (t.profitLoss || 0), 0) / winningTrades
+                        .filter((t: Trade) => (t.profitLoss ?? 0) > 0)
+                        .reduce((sum: number, t: Trade) => sum + (t.profitLoss || 0), 0) / winningTrades
                 ).toFixed(2)
                 : '0.00';
         const avgLoss =
             losingTrades > 0
                 ? (
                     trades
-                        .filter((t) => (t.profitLoss ?? 0) < 0)
-                        .reduce((sum, t) => sum + (t.profitLoss || 0), 0) / losingTrades
+                        .filter((t: Trade) => (t.profitLoss ?? 0) < 0)
+                        .reduce((sum: number, t: Trade) => sum + (t.profitLoss || 0), 0) / losingTrades
                 ).toFixed(2)
                 : '0.00';
 
@@ -113,7 +114,7 @@ export class TradesService {
         const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         const winLossByDay = days.map((day) => ({ day, wins: 0, losses: 0 }));
 
-        trades.forEach((trade) => {
+        trades.forEach((trade: Trade) => {
             const dayIndex = new Date(trade.createdAt).getDay();
             const dayName = days[dayIndex];
             const dayData = winLossByDay.find((d) => d.day === dayName);
@@ -124,7 +125,7 @@ export class TradesService {
         });
 
         const assetMap: Record<string, number> = {};
-        trades.forEach((trade) => {
+        trades.forEach((trade: Trade) => {
             const asset = (trade.asset || 'UNKNOWN').toUpperCase();
             assetMap[asset] = (assetMap[asset] || 0) + 1;
         });
