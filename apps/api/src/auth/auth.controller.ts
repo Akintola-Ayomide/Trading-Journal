@@ -22,11 +22,13 @@ export class AuthController {
     async signUp(@Body() signUpDto: SignUpDto, @Res() res: Response) {
         const result = await this.authService.signUp(signUpDto);
 
+        const isProd = process.env.NODE_ENV === 'production' || !!process.env.RAILWAY_ENVIRONMENT;
+
         // Set JWT token in HTTP-only cookie
         res.cookie('access_token', result.token, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+            secure: isProd,
+            sameSite: isProd ? 'none' : 'lax',
             maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
         });
 
@@ -41,11 +43,13 @@ export class AuthController {
     async signIn(@Body() signInDto: SignInDto, @Res() res: Response) {
         const result = await this.authService.signIn(signInDto);
 
+        const isProd = process.env.NODE_ENV === 'production' || !!process.env.RAILWAY_ENVIRONMENT;
+
         // Set JWT token in HTTP-only cookie
         res.cookie('access_token', result.token, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+            secure: isProd,
+            sameSite: isProd ? 'none' : 'lax',
             maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
         });
 
@@ -64,8 +68,14 @@ export class AuthController {
     @Post('sign-out')
     @HttpCode(HttpStatus.OK)
     async signOut(@Res() res: Response) {
+        const isProd = process.env.NODE_ENV === 'production' || !!process.env.RAILWAY_ENVIRONMENT;
+        
         // Clear the access token cookie
-        res.clearCookie('access_token');
+        res.clearCookie('access_token', {
+            httpOnly: true,
+            secure: isProd,
+            sameSite: isProd ? 'none' : 'lax',
+        });
         return res.json({ message: 'Signed out successfully' });
     }
 }
