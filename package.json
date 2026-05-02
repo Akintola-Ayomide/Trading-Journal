@@ -15,7 +15,9 @@
     "db:generate": "npm run prisma:generate --workspace=@trader-edge/api",
     "db:migrate": "npm run prisma:migrate --workspace=@trader-edge/api",
     "db:deploy": "npm run prisma:deploy --workspace=@trader-edge/api",
-    "db:studio": "npm run prisma:studio --workspace=@trader-edge/api"
+    "db:studio": "npm run prisma:studio --workspace=@trader-edge/api",
+    "start:prod": "npm run start:prod --workspace=@trader-edge/api",
+    "start:web": "npm run start --workspace=@trader-edge/web"
   },
   "devDependencies": {
     "turbo": "^2.5.0",

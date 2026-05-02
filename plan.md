@@ -4,6 +4,29 @@ This document outlines the strategic plan to evolve **Trader's Edge** from a bas
 
 ---
 
+## 🛠 Phase 0: Foundation Polish & Reality Check
+*Goal: Fix the vulnerabilities and logic gaps in the existing "completed" features before adding new ones.*
+
+- [ ] **Accurate P/L Calculation**:
+    - **Current Weakness**: P/L calculations only measure the raw price delta (Exit - Entry). It completely ignores contract size/leverage, meaning standard "Net P/L" does not represent monetary values.
+    - **Fix**: Introduce a `positionSize` / `quantity` parameter to map to real-world monetary returns.
+- [ ] **Timestamp Validity**:
+    - **Current Weakness**: Trade data relies exclusively on the database `createdAt` timestamp, meaning manually logged past trades will skew the charts into the current day.
+    - **Fix**: Add `executedAt` and `closedAt` date-time fields to allow realistic historical entry.
+- [ ] **7-Day Market Support**:
+    - **Current Weakness**: The API and Dashboard explicitly filter out weekends (`['Mon', 'Tue', 'Wed', 'Thu', 'Fri']`), which completely breaks data tracking for Crypto and Synthetic Indices traders.
+    - **Fix**: Upgrade the charting logic to either dynamically switch between 5 and 7 days, or simply support 7-day visualizations natively.
+- [ ] **State & Number Types**:
+    - **Current Weakness**: `TradesService.getStats` returns calculations like `avgWin` and `avgLoss` as strings to frontend (`.toFixed()`), which puts unnecessary strain on chart components that expect strict float values. `status` parameter exists but doesn't handle partial closures.
+- [ ] **Authentication Security & UX**:
+    - **Current Weakness**: 
+      1. **Missing Route Protection**: The frontend has no `middleware.ts` or route guards, meaning unauthenticated users can access `/dashboard`, causing the UI to break when API calls fail with 401s.
+      2. **Token Leakage**: The API successfully sets an `httpOnly` cookie but then defeats its purpose by also returning the raw token in the JSON response payload.
+      3. **No Session Renewal**: JWTs are hard-set to expire with no Refresh Token strategy, meaning users will experience abrupt sudden logouts and failed API calls without an automatic token renewal fallback.
+    - **Fix**: Implement Next.js `middleware.ts` to gracefully redirect unauthenticated users, remove the raw token from the JSON API response in `auth.controller.ts`, and set up a refresh-token rotation pipeline.
+
+---
+
 ## 🏔 Phase 1: Data Rigor & Core Journaling (Foundation)
 *Goal: Move from "Logging" to "Deep Recording"*
 
